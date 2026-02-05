@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuiz KBAT AI Kehidupan Harian | Sora Malaya</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Segoe UI,system-ui,sans-serif;
+  background:radial-gradient(circle at top,#0f172a,#020617);
+  color:#fff;
+}
+.container{max-width:1000px;margin:auto;padding:40px 20px}
+.header{text-align:center;margin-bottom:36px}
+.header h1{letter-spacing:2px;margin-bottom:8px}
+.header p{opacity:.85}
+.card{
+  background:rgba(255,255,255,.08);
+  backdrop-filter:blur(12px);
+  border-radius:18px;
+  padding:24px;
+  margin-bottom:20px;
+  box-shadow:0 20px 40px rgba(0,0,0,.45);
+}
+.question{font-weight:700;margin-bottom:14px}
+.option{
+  display:block;
+  padding:12px 14px;
+  border-radius:10px;
+  margin-bottom:10px;
+  background:rgba(255,255,255,.06);
+  cursor:pointer;
+}
+.option:hover{background:rgba(0,198,255,.25)}
+button{
+  width:100%;
+  padding:16px;
+  border:none;
+  border-radius:16px;
+  font-size:16px;
+  font-weight:800;
+  background:linear-gradient(135deg,#22d3ee,#2563eb);
+  color:#fff;
+  cursor:pointer;
+}
+.result{
+  text-align:center;
+  font-size:24px;
+  font-weight:900;
+  margin-top:28px;
+}
+.badge{
+  display:inline-block;
+  margin-top:14px;
+  padding:14px 30px;
+  border-radius:40px;
+}
+.pass{background:linear-gradient(135deg,#22c55e,#16a34a);color:#002b1a}
+.fail{background:linear-gradient(135deg,#ef4444,#f97316)}
+.note{margin-top:10px;font-size:14px;opacity:.85}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>SORA MALAYA · COMMUNITY QUIZ</h1>
+  <p>KBAT AI Kehidupan Harian — Kebaikan & Keburukan (Level Susah)</p>
+</div>
+
+<form id="quiz"></form>
+
+<button onclick="submitQuiz()">Hantar Jawapan</button>
+
+<div id="result" class="result"></div>
+<div id="note" class="note"></div>
+
+</div>
+
+<script>
+const questions = [
+{
+ q:"1) Apakah risiko PALING SENYAP apabila guna AI setiap hari untuk membuat keputusan kecil?",
+ options:[
+  "Kebergantungan tanpa sedar terhadap cadangan AI",
+  "Bateri telefon cepat habis",
+  "Internet jadi perlahan",
+  "Maklumat terlalu banyak"
+ ],
+ answer:0
+},
+{
+ q:"2) Kebaikan AI dalam kehidupan harian PALING realistik ialah?",
+ options:[
+  "Menjimatkan masa untuk tugasan berulang",
+  "Menggantikan sepenuhnya pemikiran manusia",
+  "Menjamin keputusan sentiasa betul",
+  "Menghapuskan kesilapan manusia"
+ ],
+ answer:0
+},
+{
+ q:"3) Situasi manakah menunjukkan penggunaan AI yang TIDAK matang?",
+ options:[
+  "Meminta cadangan, kemudian menilai sendiri",
+  "Menggunakan AI sebagai rujukan awal",
+  "Mengambil keputusan penting tanpa semakan manusia",
+  "Menyaring output AI sebelum guna"
+ ],
+ answer:2
+},
+{
+ q:"4) Kenapa AI boleh menjadi berbahaya dalam kehidupan seharian?",
+ options:[
+  "Kerana ia terlalu pintar",
+  "Kerana ia boleh mempengaruhi tingkah laku tanpa disedari",
+  "Kerana ia mahal",
+  "Kerana ia sukar digunakan"
+ ],
+ answer:1
+},
+{
+ q:"5) Dalam konteks keluarga, penggunaan AI yang tidak terkawal boleh menyebabkan?",
+ options:[
+  "Komunikasi lebih lancar",
+  "Anak lebih berdikari",
+  "Keputusan dibuat tanpa nilai kemanusiaan",
+  "Masa berkualiti meningkat"
+ ],
+ answer:2
+},
+{
+ q:"6) Apakah tanda seseorang MULA kehilangan kawalan apabila guna AI?",
+ options:[
+  "Guna AI untuk bantu kerja",
+  "Semak semula maklumat",
+  "Rasa cemas bila AI tiada",
+  "Hadkan masa penggunaan"
+ ],
+ answer:2
+},
+{
+ q:"7) Keburukan AI yang sering dipandang remeh?",
+ options:[
+  "Rekaan jawapan terlalu kemas hingga sukar dikesan salah",
+  "AI tidak boleh bercakap",
+  "AI perlukan elektrik",
+  "AI tidak kreatif"
+ ],
+ answer:0
+},
+{
+ q:"8) Pendekatan PALING dewasa dalam menggunakan AI ialah?",
+ options:[
+  "Gunakan bila perlu, dengan sedar had dan risiko",
+  "Gunakan setiap masa untuk semua perkara",
+  "Elakkan AI sepenuhnya",
+  "Serahkan keputusan kepada sistem"
+ ],
+ answer:0
+},
+{
+ q:"9) Kenapa literasi AI penting dalam kehidupan harian, bukan hanya kerja?",
+ options:[
+  "Supaya nampak moden",
+  "Supaya boleh guna aplikasi terbaru",
+  "Supaya tidak dimanipulasi secara senyap",
+  "Supaya cepat siap kerja"
+ ],
+ answer:2
+},
+{
+ q:"10) Kesimpulan paling seimbang tentang AI dalam kehidupan harian?",
+ options:[
+  "AI adalah alat, bukan penentu hidup",
+  "AI patut mengawal rutin manusia",
+  "AI harus digunakan tanpa batas",
+  "AI wajar dielakkan sepenuhnya"
+ ],
+ answer:0
+}
+];
+
+// shuffle helper
+function shuffle(array){
+  for(let i=array.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [array[i],array[j]]=[array[j],array[i]];
+  }
+}
+
+const quiz=document.getElementById("quiz");
+
+questions.forEach((q,i)=>{
+  const options=q.options.map((text,idx)=>({text,idx}));
+  shuffle(options);
+
+  const card=document.createElement("div");
+  card.className="card";
+  card.innerHTML=`<div class="question">${q.q}</div>` +
+    options.map(o=>`
+      <label class="option">
+        <input type="radio" name="q${i}" value="${o.idx}"> ${o.text}
+      </label>
+    `).join("");
+  quiz.appendChild(card);
+});
+
+function submitQuiz(){
+  let score=0;
+  questions.forEach((q,i)=>{
+    const selected=document.querySelector(`input[name="q${i}"]:checked`);
+    if(selected && parseInt(selected.value)===q.answer) score++;
+  });
+
+  const percent=score*10;
+  const result=document.getElementById("result");
+  const note=document.getElementById("note");
+
+  if(percent>=70){
+    result.innerHTML=`Skor Anda: ${percent}%<br><span class="badge pass">✅ LULUS — Kefahaman Dewasa</span>`;
+    note.innerText="Anda sedar kebaikan & keburukan AI serta mampu mengawal penggunaannya.";
+  }else{
+    result.innerHTML=`Skor Anda: ${percent}%<br><span class="badge fail">❌ GAGAL — Kesedaran Perlu Dipertingkat</span>`;
+    note.innerText="Ini normal. Ramai dewasa guna AI tanpa sedar risiko hariannya.";
+  }
+}
+</script>
+
+</body>
+</html>
